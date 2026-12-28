@@ -11,6 +11,7 @@ import {
 import { type FindingStatus } from '@/lib/api/types'
 import { FINDING_STATUS, SEVERITIES, ago } from '@/lib/labels'
 import { cn } from '@/lib/utils'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -44,10 +45,17 @@ export function FindingList() {
     SEVERITIES.find((s) => s.key === value('severity'))?.key ?? ''
   const search = value('search')
   const accountId = value('accountId')
-  const filtered = Boolean(status || severity || search || accountId)
+  const control = value('control')
+  const filtered = Boolean(status || severity || search || accountId || control)
 
   const findings = useFindings(
-    { status: status ? [status] : OPEN_STATUSES, severity, search, accountId },
+    {
+      status: status ? [status] : OPEN_STATUSES,
+      severity,
+      search,
+      accountId,
+      control,
+    },
     page
   )
   const accounts = useAccounts().data?.items ?? []
@@ -88,6 +96,7 @@ export function FindingList() {
             options={accounts.map((a) => [a.id, a.name])}
           />
         )}
+        {control && <Badge variant='secondary'>CIS AWS {control}</Badge>}
         {filtered && (
           <Button variant='ghost' size='sm' onClick={clear}>
             Clear filters

@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { APP_CONFIG } from '@/config/app'
 import {
   Boxes,
+  ClipboardCheck,
   Cloud,
   LayoutDashboard,
   Loader2,
@@ -41,6 +42,7 @@ import { LoadError } from '@/components/common/page'
 const NAVIGATION = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/findings', label: 'Findings', icon: ShieldAlert },
+  { href: '/compliance', label: 'Compliance', icon: ClipboardCheck },
   { href: '/accounts', label: 'Cloud accounts', icon: Cloud },
   { href: '/assets', label: 'Assets', icon: Boxes },
 ]
@@ -119,7 +121,13 @@ function ScanIndicator() {
 
   useEffect(() => {
     if (count < previous.current) {
-      for (const key of ['dashboard', 'accounts', 'assets', 'findings'])
+      for (const key of [
+        'dashboard',
+        'accounts',
+        'assets',
+        'findings',
+        'compliance',
+      ])
         client.invalidateQueries({ queryKey: [key] })
     }
     previous.current = count

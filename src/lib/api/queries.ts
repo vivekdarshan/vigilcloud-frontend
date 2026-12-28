@@ -11,6 +11,7 @@ import {
   type AssetSummary,
   type AwsOnboardingSetup,
   type CloudAccount,
+  type ComplianceFramework,
   type ConnectAwsAccountInput,
   type ConnectAwsAccountResult,
   type ConnectionTestResult,
@@ -117,6 +118,7 @@ export type FindingFilters = {
   accountId?: string
   assetId?: string
   search?: string
+  control?: string
 }
 
 export const FINDINGS_PER_PAGE = 25
@@ -149,11 +151,23 @@ export function useUpdateFindingStatus(id: string) {
     // Also after an error: a scan may have resolved it in the meantime
     onSettled: () => {
       // Every open-finding count depends on the status
-      for (const key of ['findings', 'assets', 'accounts', 'dashboard'])
+      for (const key of [
+        'findings',
+        'assets',
+        'accounts',
+        'dashboard',
+        'compliance',
+      ])
         client.invalidateQueries({ queryKey: [key] })
     },
   })
 }
+
+export const useCompliance = () =>
+  useQuery({
+    queryKey: ['compliance'],
+    queryFn: get<ComplianceFramework>('/compliance'),
+  })
 
 export const useAwsSetup = () =>
   useQuery({
@@ -216,6 +230,7 @@ export function useDisconnectAccount() {
         'assets',
         'findings',
         'dashboard',
+        'compliance',
         'active-scans',
       ])
         client.invalidateQueries({

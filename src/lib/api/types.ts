@@ -26,6 +26,8 @@ export type UpdateFindingStatusInput = Schemas['UpdateFindingStatusInput']
 export type SuppressionReason = NonNullable<FindingEvent['reason']>
 export type Severity = Finding['severity']
 export type Exposure = Asset['exposure']
+export type ComplianceControl = Schemas['ComplianceControl']
+export type ComplianceFramework = Schemas['ComplianceFramework']
 export type DashboardSummary = Schemas['DashboardSummary']
 
 export type Page<T> = {

@@ -4147,6 +4147,8 @@ export interface operations {
         status?: ('open' | 'in_progress' | 'resolved' | 'suppressed')[] | null
         /** @description Part of a title, or a resource name or ID */
         search?: string | null
+        /** @description A CIS AWS control, like 5.2 */
+        control?: string | null
         limit?: number
         offset?: number
       }
