@@ -3,6 +3,8 @@
 Next.js web application. Its UI components started from
 [shadcn-admin](https://github.com/satnaing/shadcn-admin) (MIT, see `LICENSE`).
 
+Part of VigilCloud: [Getting started](https://github.com/vivekdarshan/vigilcloud-api/blob/main/docs/getting-started.md) · [Architecture](https://github.com/vivekdarshan/vigilcloud-api/blob/main/docs/architecture.md) · [Deployment](https://github.com/vivekdarshan/vigilcloud-api/blob/main/docs/deployment.md) · [Roadmap](https://github.com/vivekdarshan/vigilcloud-api/blob/main/docs/roadmap.md)
+
 ```
 src/app/                 routes only
 src/features/            the screens: auth, shell, dashboard, findings, accounts, assets
