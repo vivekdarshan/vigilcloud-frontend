@@ -1,0 +1,5 @@
+# Packages allowed to run install scripts. Everything else is blocked.
+allowBuilds:
+  '@tailwindcss/oxide': false
+  sharp: false
+  unrs-resolver: false
