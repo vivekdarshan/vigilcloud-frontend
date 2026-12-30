@@ -28,6 +28,7 @@ export type Severity = Finding['severity']
 export type Exposure = Asset['exposure']
 export type ComplianceControl = Schemas['ComplianceControl']
 export type ComplianceFramework = Schemas['ComplianceFramework']
+export type Alert = Schemas['AlertOut']
 export type DashboardSummary = Schemas['DashboardSummary']
 
 export type Page<T> = {

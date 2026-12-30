@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { APP_CONFIG } from '@/config/app'
 import {
+  Bell,
   Boxes,
   ClipboardCheck,
   Cloud,
@@ -20,7 +21,7 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { authRequest, refreshSession } from '@/lib/api/client'
-import { useActiveScans } from '@/lib/api/queries'
+import { useActiveScans, useUnreadAlertCount } from '@/lib/api/queries'
 import { useSession } from '@/lib/api/session'
 import { Button } from '@/components/ui/button'
 import {
@@ -31,6 +32,7 @@ import {
   SidebarHeader,
   SidebarInset,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
@@ -42,6 +44,7 @@ import { LoadError } from '@/components/common/page'
 const NAVIGATION = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/findings', label: 'Findings', icon: ShieldAlert },
+  { href: '/alerts', label: 'Alerts', icon: Bell },
   { href: '/compliance', label: 'Compliance', icon: ClipboardCheck },
   { href: '/accounts', label: 'Cloud accounts', icon: Cloud },
   { href: '/assets', label: 'Assets', icon: Boxes },
@@ -127,6 +130,7 @@ function ScanIndicator() {
         'assets',
         'findings',
         'compliance',
+        'alerts',
       ])
         client.invalidateQueries({ queryKey: [key] })
     }
@@ -142,6 +146,17 @@ function ScanIndicator() {
       <Loader2 className='size-4 animate-spin' aria-hidden />
       {count === 1 ? '1 scan in progress' : `${count} scans in progress`}
     </span>
+  )
+}
+
+function UnreadAlerts() {
+  const { data: count } = useUnreadAlertCount()
+  if (!count) return null
+  return (
+    <SidebarMenuBadge>
+      {count > 99 ? '99+' : count}
+      <span className='sr-only'> unread</span>
+    </SidebarMenuBadge>
   )
 }
 
@@ -186,6 +201,7 @@ function AppSidebar() {
                         <Icon /> {label}
                       </Link>
                     </SidebarMenuButton>
+                    {href === '/alerts' && <UnreadAlerts />}
                   </SidebarMenuItem>
                 )
               })}
