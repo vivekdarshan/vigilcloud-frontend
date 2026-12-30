@@ -15,6 +15,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   Sun,
+  Users,
 } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import Link from 'next/link'
@@ -40,14 +41,26 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 import { LoadError } from '@/components/common/page'
+import { OrganizationName } from './organization-name'
 
-const NAVIGATION = [
+const NAVIGATION: {
+  href: string
+  label: string
+  icon: typeof Users
+  permission?: string
+}[] = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/findings', label: 'Findings', icon: ShieldAlert },
   { href: '/alerts', label: 'Alerts', icon: Bell },
   { href: '/compliance', label: 'Compliance', icon: ClipboardCheck },
   { href: '/accounts', label: 'Cloud accounts', icon: Cloud },
   { href: '/assets', label: 'Assets', icon: Boxes },
+  {
+    href: '/members',
+    label: 'Members',
+    icon: Users,
+    permission: 'members:read',
+  },
 ]
 
 /** Restores the session after a reload, or sends people to sign in. */
@@ -82,9 +95,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <SidebarInset className='min-w-0'>
         <header className='bg-background sticky top-0 z-10 flex h-14 items-center gap-3 border-b px-4'>
           <SidebarTrigger />
-          <span className='truncate text-sm font-medium'>
-            <OrganizationName />
-          </span>
+          <OrganizationName />
           <div className='ms-auto flex items-center gap-3'>
             <ScanIndicator />
             <ThemeButton />
@@ -94,10 +105,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </SidebarInset>
     </SidebarProvider>
   )
-}
-
-function OrganizationName() {
-  return useSession((s) => s.user?.organization)
 }
 
 function ThemeButton() {
@@ -188,7 +195,10 @@ function AppSidebar() {
         <SidebarGroup>
           <nav aria-label='Main'>
             <SidebarMenu>
-              {NAVIGATION.map(({ href, label, icon: Icon }) => {
+              {NAVIGATION.filter(
+                ({ permission }) =>
+                  !permission || user?.permissions.includes(permission)
+              ).map(({ href, label, icon: Icon }) => {
                 const active = pathname.startsWith(href)
                 return (
                   <SidebarMenuItem key={href}>

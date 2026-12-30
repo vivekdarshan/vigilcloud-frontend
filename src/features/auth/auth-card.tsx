@@ -29,7 +29,9 @@ type Field = {
 type AuthCardProps = {
   title: string
   description: string
-  path: '/auth/login' | '/auth/register'
+  path: '/auth/login' | '/auth/register' | '/auth/invitations/accept'
+  /** Sent along with the fields */
+  extra?: Record<string, string>
   fields: Field[]
   submit: string
   footer: React.ReactNode
@@ -39,6 +41,7 @@ export function AuthCard({
   title,
   description,
   path,
+  extra,
   fields,
   submit,
   footer,
@@ -50,7 +53,8 @@ export function AuthCard({
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const body = Object.fromEntries(new FormData(event.currentTarget))
+    const form = new FormData(event.currentTarget)
+    const body = { ...Object.fromEntries(form), ...extra }
     setBusy(true)
     setError('')
     try {

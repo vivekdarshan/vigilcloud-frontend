@@ -214,6 +214,8 @@ export interface paths {
     /**
      * Invite
      * @description Returns a one-time token to share with the person. No email is sent yet.
+     *
+     *     It replaces any earlier invitation for the same email address.
      */
     post: operations['invite']
     delete?: never
