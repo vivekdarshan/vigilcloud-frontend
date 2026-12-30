@@ -694,7 +694,10 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** List Audit Logs */
+    /**
+     * List Audit Logs
+     * @description Newest first.
+     */
     get: operations['list_audit_logs']
     put?: never
     post?: never
@@ -899,6 +902,10 @@ export interface components {
       targetType: string | null
       /** Targetid */
       targetId: string | null
+      /** Targetname */
+      targetName: string | null
+      /** Targetexists */
+      targetExists: boolean
       /** Ip */
       ip: string | null
       /** Details */
@@ -4695,6 +4702,12 @@ export interface operations {
   list_audit_logs: {
     parameters: {
       query?: {
+        category?:
+          ('sign_in' | 'members' | 'accounts' | 'scans' | 'findings') | null
+        /** @description Part of the name of who did it */
+        actor?: string | null
+        /** @description Only the last N days */
+        days?: number | null
         limit?: number
         offset?: number
       }

@@ -1,4 +1,4 @@
-import { type components } from './schema'
+import { type components, type operations } from './schema'
 
 // Generated from the API. After changing it, run: pnpm api:types
 type Schemas = components['schemas']
@@ -36,6 +36,10 @@ export type Exposure = Asset['exposure']
 export type ComplianceControl = Schemas['ComplianceControl']
 export type ComplianceFramework = Schemas['ComplianceFramework']
 export type Alert = Schemas['AlertOut']
+export type AuditEntry = Schemas['AuditLogOut']
+export type AuditCategory = NonNullable<
+  NonNullable<operations['list_audit_logs']['parameters']['query']>['category']
+>
 export type DashboardSummary = Schemas['DashboardSummary']
 
 export type Page<T> = {

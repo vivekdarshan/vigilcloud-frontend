@@ -12,6 +12,7 @@ import {
   Loader2,
   LogOut,
   Moon,
+  ScrollText,
   ShieldAlert,
   ShieldCheck,
   Sun,
@@ -60,6 +61,12 @@ const NAVIGATION: {
     label: 'Members',
     icon: Users,
     permission: 'members:read',
+  },
+  {
+    href: '/audit-log',
+    label: 'Audit log',
+    icon: ScrollText,
+    permission: 'audit:read',
   },
 ]
 
