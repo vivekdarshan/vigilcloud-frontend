@@ -4,7 +4,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { api } from './client'
+import { api, authRequest } from './client'
 import {
   type Asset,
   type AssetSnapshot,
@@ -18,7 +18,14 @@ import {
   type DashboardSummary,
   type Finding,
   type FindingStatus,
+  type Invitation,
+  type InvitationCreated,
+  type InvitationInfo,
+  type InviteInput,
+  type Member,
   type Page,
+  type Role,
+  type RoleKey,
   type ScanRun,
   type UpdateFindingStatusInput,
 } from './types'
@@ -241,3 +248,78 @@ export function useDisconnectAccount() {
     },
   })
 }
+
+export const MEMBERS_PER_PAGE = 50
+
+export const useMembers = (page: number) =>
+  useQuery({
+    queryKey: ['members', page],
+    queryFn: get<Page<Member>>('/members', {
+      params: {
+        limit: MEMBERS_PER_PAGE,
+        offset: (page - 1) * MEMBERS_PER_PAGE,
+      },
+    }),
+    placeholderData: keepPreviousData,
+  })
+
+export const useRoles = () =>
+  useQuery({
+    queryKey: ['roles'],
+    queryFn: get<Role[]>('/roles'),
+    staleTime: Infinity,
+  })
+
+export const useInvitations = () =>
+  useQuery({
+    queryKey: ['invitations'],
+    queryFn: get<Invitation[]>('/invitations'),
+  })
+
+export function useChangeRole() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, role }: { id: string; role: RoleKey }) =>
+      api<void>(`/members/${id}`, { method: 'PATCH', body: { role } }),
+    onSettled: () => client.invalidateQueries({ queryKey: ['members'] }),
+  })
+}
+
+export function useRemoveMember() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) =>
+      api<void>(`/members/${id}`, { method: 'DELETE' }),
+    onSettled: () => client.invalidateQueries({ queryKey: ['members'] }),
+  })
+}
+
+export function useInvite() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (body: InviteInput) =>
+      api<InvitationCreated>('/invitations', { method: 'POST', body }),
+    onSettled: () => client.invalidateQueries({ queryKey: ['invitations'] }),
+    gcTime: 0, // the result holds the secret link
+  })
+}
+
+export function useCancelInvitation() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) =>
+      api<void>(`/invitations/${id}`, { method: 'DELETE' }),
+    onSettled: () => client.invalidateQueries({ queryKey: ['invitations'] }),
+  })
+}
+
+/** Who an invitation link is for. Works without being signed in. */
+export const useInvitationInfo = (token: string) =>
+  useQuery({
+    queryKey: ['invitation', token],
+    queryFn: () =>
+      authRequest<InvitationInfo>('/auth/invitations/lookup', { token }),
+    enabled: Boolean(token),
+    staleTime: Infinity,
+    retry: false,
+  })

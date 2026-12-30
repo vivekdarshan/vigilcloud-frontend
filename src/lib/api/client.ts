@@ -57,6 +57,12 @@ export function authRequest<T>(path: string, body?: unknown): Promise<T> {
   return send(path, { method: 'POST', body }, { credentials: 'include' })
 }
 
+/** A full page load, unlike the router's, also drops all data in memory. */
+function startAgain() {
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+  window.location.assign('/dashboard')
+}
+
 let refreshing: Promise<boolean> | null = null
 
 /**
@@ -67,7 +73,19 @@ let refreshing: Promise<boolean> | null = null
 export function refreshSession(): Promise<boolean> {
   const refresh = async () => {
     try {
-      useSession.getState().start(await authRequest<Session>('/auth/refresh'))
+      const before = useSession.getState().user
+      const session = await authRequest<Session>('/auth/refresh')
+      // Another tab signed in as someone else, or switched organisation. Start
+      // again, so this page never mixes two organisations' data.
+      if (
+        before &&
+        (before.id !== session.user.id ||
+          before.tenantId !== session.user.tenantId)
+      ) {
+        startAgain()
+        return false
+      }
+      useSession.getState().start(session)
       return true
     } catch (error) {
       // Only a 401 means signed out. Don't sign people out when offline.
@@ -98,4 +116,18 @@ export async function api<T>(path: string, options: Options = {}): Promise<T> {
     if (expired && (await refreshSession())) return attempt()
     throw error
   }
+}
+
+/** Reloads the page, so nothing from the old organisation stays on screen. */
+export async function switchOrganization(tenantId: string) {
+  if (!(await refreshSession())) return
+  await send(
+    '/auth/switch-organization',
+    { method: 'POST', body: { tenantId } },
+    {
+      credentials: 'include',
+      headers: { Authorization: `Bearer ${useSession.getState().accessToken}` },
+    }
+  )
+  startAgain()
 }
