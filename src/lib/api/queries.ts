@@ -6,6 +6,7 @@ import {
 } from '@tanstack/react-query'
 import { api } from './client'
 import {
+  type Alert,
   type Asset,
   type AssetSnapshot,
   type AssetSummary,
@@ -168,6 +169,42 @@ export const useCompliance = () =>
     queryKey: ['compliance'],
     queryFn: get<ComplianceFramework>('/compliance'),
   })
+
+export const ALERTS_PER_PAGE = 25
+
+/** Newest first. */
+export const useAlerts = (unread: boolean, page: number) =>
+  useQuery({
+    queryKey: ['alerts', { unread }, page],
+    queryFn: get<Page<Alert>>('/alerts', {
+      params: {
+        unread: unread || undefined,
+        limit: ALERTS_PER_PAGE,
+        offset: (page - 1) * ALERTS_PER_PAGE,
+      },
+    }),
+    placeholderData: keepPreviousData,
+  })
+
+export const useUnreadAlertCount = () =>
+  useQuery({
+    queryKey: ['alerts', 'unread-count'],
+    queryFn: get<Page<Alert>>('/alerts', {
+      params: { unread: true, limit: 1 },
+    }),
+    select: (page) => page.total,
+    refetchInterval: 60_000,
+  })
+
+/** Marks alerts as read for this person only. */
+export function useMarkAlertsRead() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (ids: string[] | 'all') =>
+      api<void>('/alerts/read', { method: 'POST', body: { ids } }),
+    onSettled: () => client.invalidateQueries({ queryKey: ['alerts'] }),
+  })
+}
 
 export const useAwsSetup = () =>
   useQuery({

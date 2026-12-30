@@ -615,7 +615,10 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** List Alerts */
+    /**
+     * List Alerts
+     * @description Newest first. With `unread`, `total` is your number of unread alerts.
+     */
     get: operations['list_alerts']
     put?: never
     post?: never
@@ -4420,6 +4423,8 @@ export interface operations {
   list_alerts: {
     parameters: {
       query?: {
+        /** @description Only alerts you haven't read */
+        unread?: boolean
         limit?: number
         offset?: number
       }
