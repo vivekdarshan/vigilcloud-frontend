@@ -10,6 +10,8 @@ import {
   type Asset,
   type AssetSnapshot,
   type AssetSummary,
+  type AuditCategory,
+  type AuditEntry,
   type AwsOnboardingSetup,
   type CloudAccount,
   type ComplianceFramework,
@@ -188,6 +190,28 @@ export const useAlerts = (unread: boolean, page: number) =>
         unread: unread || undefined,
         limit: ALERTS_PER_PAGE,
         offset: (page - 1) * ALERTS_PER_PAGE,
+      },
+    }),
+    placeholderData: keepPreviousData,
+  })
+
+export type AuditFilters = {
+  category?: AuditCategory
+  days?: string
+  actor?: string
+}
+
+export const AUDIT_ENTRIES_PER_PAGE = 25
+
+/** Newest first. */
+export const useAuditLog = (filters: AuditFilters, page: number) =>
+  useQuery({
+    queryKey: ['audit-log', filters, page],
+    queryFn: get<Page<AuditEntry>>('/audit-logs', {
+      params: {
+        ...filters,
+        limit: AUDIT_ENTRIES_PER_PAGE,
+        offset: (page - 1) * AUDIT_ENTRIES_PER_PAGE,
       },
     }),
     placeholderData: keepPreviousData,

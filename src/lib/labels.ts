@@ -83,6 +83,31 @@ export const SCAN_STATUS: Record<ScanRun['status'], string> = {
   failed: 'Failed',
 }
 
+const AUDIT_ACTIONS: Record<string, string> = {
+  'auth.signed_in': 'Signed in',
+  'auth.signed_out': 'Signed out',
+  'organization.created': 'Created the organisation',
+  'member.invited': 'Invited someone',
+  'member.joined': 'Joined the organisation',
+  'member.role_changed': 'Changed a role',
+  'member.removed': 'Removed a member',
+  'invitation.cancelled': 'Cancelled an invitation',
+  'cloud_account.setup_started': 'Started connecting an account',
+  'cloud_account.connection_tested': 'Tested a connection',
+  'cloud_account.connected': 'Connected an account',
+  'cloud_account.updated': 'Changed account settings',
+  'cloud_account.accessed': 'Signed in to a cloud account to scan it',
+  'cloud_account.disconnected': 'Disconnected an account',
+  'aws.platform_credentials_failed': "Couldn't sign in to AWS",
+  'scan.requested': 'Started a scan',
+  'scan.succeeded': 'Scan completed',
+  'scan.partial': 'Scan partly completed',
+  'scan.failed': 'Scan failed',
+  'finding.status_changed': "Changed a finding's status",
+}
+export const auditActionLabel = (action: string) =>
+  AUDIT_ACTIONS[action] ?? humanize(action.replace(/[._]/g, ' '))
+
 export const ago = (date: string | null) =>
   date ? formatDistanceToNow(new Date(date), { addSuffix: true }) : 'Never'
 
