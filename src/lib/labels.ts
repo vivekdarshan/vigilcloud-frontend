@@ -24,6 +24,11 @@ const TYPE_LABELS: Record<string, string> = {
   'identity.role': 'Roles',
   'identity.account': 'Accounts',
   'logging.audit_trail': 'Audit trails',
+  'identity.policy': 'IAM policies',
+  'identity.encryption_key': 'Encryption keys',
+  'storage.file_system': 'File systems',
+  'network.vpc': 'Networks',
+  'network.acl': 'Network ACLs',
 }
 export const typeLabel = (type: string) => TYPE_LABELS[type] ?? type
 
