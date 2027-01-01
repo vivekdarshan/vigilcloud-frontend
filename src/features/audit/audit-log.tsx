@@ -40,6 +40,7 @@ const CATEGORIES: [AuditCategory, string][] = [
   ['accounts', 'Cloud accounts'],
   ['scans', 'Scans'],
   ['findings', 'Findings'],
+  ['reports', 'Report downloads'],
 ]
 
 const PERIODS: [string, string][] = [

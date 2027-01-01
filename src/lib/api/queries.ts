@@ -30,6 +30,7 @@ import {
   type Role,
   type RoleKey,
   type ScanRun,
+  type SummaryReport,
   type UpdateFindingStatusInput,
 } from './types'
 
@@ -42,6 +43,12 @@ export const useDashboard = () =>
   useQuery({
     queryKey: ['dashboard'],
     queryFn: get<DashboardSummary>('/dashboard/summary'),
+  })
+
+export const useSummaryReport = () =>
+  useQuery({
+    queryKey: ['reports', 'summary'],
+    queryFn: get<SummaryReport>('/reports/summary'),
   })
 
 export const useAccounts = () =>

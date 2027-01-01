@@ -20,7 +20,7 @@ import { EmptyState, LoadError, PageHeading } from '@/components/common/page'
 
 type Status = ComplianceControl['status']
 
-const STATUSES: {
+export const CONTROL_STATUSES: {
   key: Status
   label: string
   hint: string
@@ -60,7 +60,7 @@ const STATUSES: {
 export function Compliance() {
   const compliance = useCompliance()
   const { value, set } = useUrlFilters()
-  const selected = STATUSES.find((s) => s.key === value('status'))?.key
+  const selected = CONTROL_STATUSES.find((s) => s.key === value('status'))?.key
 
   if (compliance.isError)
     return <LoadError error={compliance.error} retry={compliance.refetch} />
@@ -88,7 +88,7 @@ export function Compliance() {
         description={`${name} ${version}, across all your accounts. Last scan ${ago(evaluatedAt)}.`}
       />
       <div className='mb-4 grid grid-cols-2 gap-4 lg:grid-cols-4'>
-        {STATUSES.map(({ key, label, hint, icon: Icon, color }) => (
+        {CONTROL_STATUSES.map(({ key, label, hint, icon: Icon, color }) => (
           <button
             key={key}
             type='button'
@@ -152,7 +152,7 @@ export function Compliance() {
 }
 
 function Control({ control: c }: { control: ComplianceControl }) {
-  const status = STATUSES.find((s) => s.key === c.status)
+  const status = CONTROL_STATUSES.find((s) => s.key === c.status)
   const Icon = status?.icon ?? CircleDashed
   const failing = c.failingFindingIds.length
   const suppressed = c.exceptionFindingIds.length

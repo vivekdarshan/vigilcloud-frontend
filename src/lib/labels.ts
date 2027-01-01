@@ -109,6 +109,7 @@ const AUDIT_ACTIONS: Record<string, string> = {
   'scan.partial': 'Scan partly completed',
   'scan.failed': 'Scan failed',
   'finding.status_changed': "Changed a finding's status",
+  'report.downloaded': 'Downloaded a report',
 }
 export const auditActionLabel = (action: string) =>
   AUDIT_ACTIONS[action] ?? humanize(action.replace(/[._]/g, ' '))

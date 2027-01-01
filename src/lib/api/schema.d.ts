@@ -687,6 +687,66 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/reports/summary': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Get Summary Report
+     * @description Where things stand now, and what changed in the last 30 days.
+     */
+    get: operations['get_summary_report']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/reports/findings.csv': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Download Findings
+     * @description Every finding that isn't resolved, worst first. Suppressed ones are included.
+     */
+    get: operations['download_findings']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/reports/compliance.csv': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Download Compliance
+     * @description One row for each CIS AWS control.
+     */
+    get: operations['download_compliance']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/audit-logs': {
     parameters: {
       query?: never
@@ -1646,6 +1706,76 @@ export interface components {
        */
       executionAvailable: boolean
     }
+    /** ReportAccount */
+    ReportAccount: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Name */
+      name: string
+      /** Provideraccountid */
+      providerAccountId: string
+      /**
+       * Environment
+       * @enum {string}
+       */
+      environment: 'production' | 'staging' | 'development' | 'shared'
+      openFindings: components['schemas']['SeverityCounts']
+      /** Lastscanat */
+      lastScanAt: string | null
+      /**
+       * Coverage
+       * @enum {string}
+       */
+      coverage:
+        'complete' | 'partial' | 'failed' | 'not_scanned' | 'connection_lost'
+    }
+    /** ReportCompliance */
+    ReportCompliance: {
+      /** Framework */
+      framework: string
+      /** Passed */
+      passed: number
+      /** Failed */
+      failed: number
+      /** Notassessed */
+      notAssessed: number
+      /** Manual */
+      manual: number
+    }
+    /**
+     * ReportIssue
+     * @description Open findings of the same kind, which usually share one fix.
+     */
+    ReportIssue: {
+      /** Ruleid */
+      ruleId: string
+      /** Title */
+      title: string
+      /**
+       * Severity
+       * @description The worst among them
+       * @enum {string}
+       */
+      severity: 'critical' | 'high' | 'medium' | 'low' | 'informational'
+      /** Findings */
+      findings: number
+      /**
+       * Findingsatseverity
+       * @description How many are as bad as the worst
+       */
+      findingsAtSeverity: number
+      /** Accounts */
+      accounts: number
+      /** Whyitmatters */
+      whyItMatters: string
+      /** Fixsummary */
+      fixSummary: string
+      /** Effort */
+      effort: ('minutes' | 'hours' | 'days') | null
+    }
     /** RoleInput */
     RoleInput: {
       /**
@@ -1785,6 +1915,48 @@ export interface components {
        * @default 0
        */
       informational: number
+    }
+    /** SummaryReport */
+    SummaryReport: {
+      /** Organization */
+      organization: string
+      /**
+       * Generatedat
+       * Format: date-time
+       */
+      generatedAt: string
+      /** Generatedby */
+      generatedBy: string
+      /** Perioddays */
+      periodDays: number
+      overview: components['schemas']['DashboardSummary']
+      /** Trend */
+      trend: components['schemas']['TrendPoint'][]
+      /**
+       * Newfindings
+       * @description First seen in the period, fixed since or not
+       */
+      newFindings: number
+      /**
+       * Closedfindings
+       * @description Closed in the period: fixed, or the resource was removed
+       */
+      closedFindings: number
+      /**
+       * Suppressedfindings
+       * @description Accepted by your team, so not counted as open
+       */
+      suppressedFindings: number
+      /**
+       * Topissues
+       * @description Worst first, then the most findings
+       */
+      topIssues: components['schemas']['ReportIssue'][]
+      /** Totalissues */
+      totalIssues: number
+      /** Accounts */
+      accounts: components['schemas']['ReportAccount'][]
+      compliance: components['schemas']['ReportCompliance']
     }
     /** SwitchTenantInput */
     SwitchTenantInput: {
@@ -4699,11 +4871,214 @@ export interface operations {
       }
     }
   }
+  get_summary_report: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SummaryReport']
+        }
+      }
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+      /** @description Not allowed for your role */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+      /** @description Invalid request */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  download_findings: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'text/csv': string
+        }
+      }
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+      /** @description Not allowed for your role */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+      /** @description Invalid request */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  download_compliance: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'text/csv': string
+        }
+      }
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+      /** @description Not allowed for your role */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+      /** @description Invalid request */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
   list_audit_logs: {
     parameters: {
       query?: {
         category?:
-          ('sign_in' | 'members' | 'accounts' | 'scans' | 'findings') | null
+          | (
+              | 'sign_in'
+              | 'members'
+              | 'accounts'
+              | 'scans'
+              | 'findings'
+              | 'reports'
+            )
+          | null
         /** @description Part of the name of who did it */
         actor?: string | null
         /** @description Only the last N days */

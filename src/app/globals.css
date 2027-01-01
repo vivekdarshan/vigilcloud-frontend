@@ -2,7 +2,24 @@
 @import 'tw-animate-css';
 @import '../styles/theme.css';
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark {
+  @media screen {
+    &:is(.dark *) {
+      @slot;
+    }
+  }
+}
+
+@page {
+  margin: 15mm;
+}
+
+@media print {
+  html {
+    color-scheme: light !important;
+    print-color-adjust: exact;
+  }
+}
 
 @layer base {
   * {
