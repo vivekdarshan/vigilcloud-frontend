@@ -8,6 +8,7 @@ import {
   Boxes,
   ClipboardCheck,
   Cloud,
+  FileText,
   LayoutDashboard,
   Loader2,
   LogOut,
@@ -54,6 +55,7 @@ const NAVIGATION: {
   { href: '/findings', label: 'Findings', icon: ShieldAlert },
   { href: '/alerts', label: 'Alerts', icon: Bell },
   { href: '/compliance', label: 'Compliance', icon: ClipboardCheck },
+  { href: '/reports', label: 'Reports', icon: FileText },
   { href: '/accounts', label: 'Cloud accounts', icon: Cloud },
   { href: '/assets', label: 'Assets', icon: Boxes },
   {
@@ -100,7 +102,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <SidebarProvider>
       <AppSidebar />
       <SidebarInset className='min-w-0'>
-        <header className='bg-background sticky top-0 z-10 flex h-14 items-center gap-3 border-b px-4'>
+        <header className='bg-background sticky top-0 z-10 flex h-14 items-center gap-3 border-b px-4 print:hidden'>
           <SidebarTrigger />
           <OrganizationName />
           <div className='ms-auto flex items-center gap-3'>
@@ -108,7 +110,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <ThemeButton />
           </div>
         </header>
-        <div className='mx-auto w-full max-w-6xl p-4 sm:p-6'>{children}</div>
+        <div className='mx-auto w-full max-w-6xl p-4 sm:p-6 print:max-w-none print:p-0'>
+          {children}
+        </div>
       </SidebarInset>
     </SidebarProvider>
   )
@@ -144,6 +148,7 @@ function ScanIndicator() {
         'assets',
         'findings',
         'compliance',
+        'reports',
         'alerts',
       ])
         client.invalidateQueries({ queryKey: [key] })

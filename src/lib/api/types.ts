@@ -40,6 +40,7 @@ export type AuditEntry = Schemas['AuditLogOut']
 export type AuditCategory = NonNullable<
   NonNullable<operations['list_audit_logs']['parameters']['query']>['category']
 >
+export type SummaryReport = Schemas['SummaryReport']
 export type DashboardSummary = Schemas['DashboardSummary']
 
 export type Page<T> = {

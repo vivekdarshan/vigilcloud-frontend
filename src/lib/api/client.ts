@@ -15,7 +15,13 @@ export class ApiError extends Error {
 }
 
 type Params = Record<string, string | number | boolean | string[] | undefined>
-type Options = { method?: string; body?: unknown; params?: Params }
+type Options = {
+  method?: string
+  body?: unknown
+  params?: Params
+  /** Return the file instead of reading JSON */
+  file?: boolean
+}
 
 async function send(path: string, options: Options, init: RequestInit) {
   const url = new URL(API_URL + path)
@@ -41,7 +47,10 @@ async function send(path: string, options: Options, init: RequestInit) {
   } catch {
     throw new ApiError("Can't reach the server.", 0)
   }
-  if (response.ok) return response.status === 204 ? undefined : response.json()
+  if (response.ok) {
+    if (options.file) return response.blob()
+    return response.status === 204 ? undefined : response.json()
+  }
   // Show the API's own message
   const problem = await response.json().catch(() => null)
   throw new ApiError(
@@ -116,6 +125,17 @@ export async function api<T>(path: string, options: Options = {}): Promise<T> {
     if (expired && (await refreshSession())) return attempt()
     throw error
   }
+}
+
+/** Saves a file. A plain link can't, because it wouldn't send the token. */
+export async function download(path: string, filename: string) {
+  const file = await api<Blob>(path, { file: true })
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(file)
+  link.download = filename
+  link.click()
+  // Some browsers start reading the file only after this returns
+  setTimeout(() => URL.revokeObjectURL(link.href), 60_000)
 }
 
 /** Reloads the page, so nothing from the old organisation stays on screen. */
